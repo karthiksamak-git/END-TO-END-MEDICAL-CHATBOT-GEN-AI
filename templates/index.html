@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediBot - AI Medical Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <!-- Custom Cursor -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+
+    <!-- Background Elements -->
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="grid-overlay"></div>
+
+    <div class="main-container">
+        <div class="chat-interface">
+            <header class="chat-header">
+                <div class="logo-container">
+                    <div class="logo-icon">
+                        <i class="fas fa-heart-pulse"></i>
+                    </div>
+                    <div class="logo-text">
+                        <h1>MediBot</h1>
+                        <span class="status-badge">Online</span>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="icon-btn" title="Clear Chat" onclick="location.reload()">
+                        <i class="fas fa-redo-alt"></i>
+                    </button>
+                </div>
+            </header>
+
+            <div class="chat-area" id="chat-box">
+                <div class="message bot-message welcome-message">
+                    <div class="avatar">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="message-content">
+                        <div class="bubble">
+                            <p>Hello! I'm <strong>MediBot</strong>, your advanced AI medical assistant.</p>
+                            <p>I can help you understand symptoms, medical conditions, and general health information
+                                based on verified medical documents.</p>
+                            <div class="suggestion-chips">
+                                <button onclick="useSuggestion('What are the symptoms of flu?')">Symptoms of
+                                    flu?</button>
+                                <button onclick="useSuggestion('How to treat a burn?')">Treat a burn</button>
+                                <button onclick="useSuggestion('Tell me about diabetes')">About diabetes</button>
+                            </div>
+                        </div>
+                        <span class="timestamp">Just now</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-wrapper">
+                <div class="input-container">
+                    <input type="text" id="user-input" placeholder="Ask a health question..." autocomplete="off">
+                    <button id="send-btn" class="send-btn">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+                <!-- Removed default disclaimer text here as it is now in the chat response -->
+                <div class="disclaimer-text">
+                    <i class="fas fa-info-circle"></i> MediBot - Powered by Advanced AI
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Custom Cursor Logic
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorOutline = document.querySelector('.cursor-outline');
+
+        window.addEventListener('mousemove', (e) => {
+            const posX = e.clientX;
+            const posY = e.clientY;
+
+            // Dot follows instantly
+            cursorDot.style.left = `${posX}px`;
+            cursorDot.style.top = `${posY}px`;
+
+            // Outline follows with delay (animation in CSS transition)
+            cursorOutline.style.left = `${posX}px`;
+            cursorOutline.style.top = `${posY}px`;
+
+            // Add trailing sparkle effect occasionally
+            if (Math.random() < 0.05) {
+                createSparkle(posX, posY);
+            }
+        });
+
+        function createSparkle(x, y) {
+            const sparkle = document.createElement('div');
+            sparkle.style.position = 'fixed';
+            sparkle.style.left = x + 'px';
+            sparkle.style.top = y + 'px';
+            sparkle.style.width = '4px';
+            sparkle.style.height = '4px';
+            sparkle.style.background = `hsl(${Math.random() * 360}, 100%, 70%)`;
+            sparkle.style.borderRadius = '50%';
+            sparkle.style.pointerEvents = 'none';
+            sparkle.style.zIndex = '9998';
+            document.body.appendChild(sparkle);
+
+            const destinationX = x + (Math.random() - 0.5) * 50;
+            const destinationY = y + (Math.random() - 0.5) * 50;
+
+            const animation = sparkle.animate([
+                { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+                { transform: `translate(${destinationX - x}px, ${destinationY - y}px) scale(0)`, opacity: 0 }
+            ], {
+                duration: 800,
+                easing: 'cubic-bezier(0, .9, .57, 1)',
+                delay: Math.random() * 200
+            });
+
+            animation.onfinish = () => sparkle.remove();
+        }
+
+        const chatBox = document.getElementById('chat-box');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+
+        function useSuggestion(text) {
+            userInput.value = text;
+            sendMessage();
+        }
+
+        function getCurrentTime() {
+            return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message', sender + '-message');
+
+            const isBot = sender === 'bot';
+            const icon = isBot ? 'fa-robot' : 'fa-user';
+
+            let avatarHTML = `
+                <div class="avatar">
+                    <i class="fas ${icon}"></i>
+                </div>
+            `;
+
+            let contentHTML = `
+                <div class="message-content">
+                    <div class="bubble">
+                        ${formatMessage(text)}
+                    </div>
+                    <span class="timestamp">${getCurrentTime()}</span>
+                </div>
+            `;
+
+            messageDiv.innerHTML = isBot ? avatarHTML + contentHTML : contentHTML + avatarHTML;
+
+            chatBox.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        function formatMessage(text) {
+            // Note: If the text contains HTML tags (like our disclaimer div), 
+            // the replace functions might affect them if not careful.
+            // Our disclaimer has predictable structure, so it should be safe.
+            // We want to preserve the HTML tags for the disclaimer.
+
+            // Check if text starts with a div (disclaimer only response?) or contains it
+            // Simple heuristic to avoid breaking the HTML we injected from Python
+            if (text.includes('<div class="medical-disclaimer">')) {
+                // Split content and disclaimer
+                const parts = text.split('<div class="medical-disclaimer">');
+                let mainContent = parts[0];
+                let disclaimerContent = '<div class="medical-disclaimer">' + parts[1];
+
+                // Format only the main content
+                mainContent = mainContent.replace(/\n/g, '<br>');
+                mainContent = mainContent.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                mainContent = mainContent.replace(/\*(.*?)\*/g, '<em>$1</em>');
+                mainContent = mainContent.replace(/^- (.*)/gm, '<li>$1</li>');
+                if (mainContent.includes('<li>')) {
+                    mainContent = mainContent.replace(/((<li>.*<\/li>)+)/s, '<ul>$1</ul>');
+                }
+
+                return mainContent + disclaimerContent;
+            }
+
+            // Standard Formatting
+            let formatted = text.replace(/\n/g, '<br>');
+            formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            formatted = formatted.replace(/\*(.*?)\*/g, '<em>$1</em>');
+            formatted = formatted.replace(/^- (.*)/gm, '<li>$1</li>');
+            if (formatted.includes('<li>')) {
+                formatted = formatted.replace(/((<li>.*<\/li>)+)/s, '<ul>$1</ul>');
+            }
+
+            return formatted;
+        }
+
+        function scrollToBottom() {
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = 'typing-indicator';
+            loadingDiv.classList.add('message', 'bot-message', 'typing');
+            loadingDiv.innerHTML = `
+                <div class="avatar">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="message-content">
+                    <div class="bubble typing-bubble">
+                        <div class="dot"></div>
+                        <div class="dot"></div>
+                        <div class="dot"></div>
+                    </div>
+                </div>
+            `;
+            chatBox.appendChild(loadingDiv);
+            scrollToBottom();
+            return loadingDiv;
+        }
+
+        function removeTypingIndicator() {
+            const indicator = document.getElementById('typing-indicator');
+            if (indicator) indicator.remove();
+        }
+
+        function setInputState(disabled) {
+            userInput.disabled = disabled;
+            sendBtn.disabled = disabled;
+            if (!disabled) userInput.focus();
+        }
+
+        async function sendMessage() {
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            addMessage(text, 'user');
+            userInput.value = '';
+            setInputState(true);
+
+            showTypingIndicator();
+
+            try {
+                const response = await fetch('/get', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `msg=${encodeURIComponent(text)}`
+                });
+
+                if (!response.ok) throw new Error('Network response was not ok');
+
+                const data = await response.text();
+                removeTypingIndicator();
+                addMessage(data, 'bot');
+
+            } catch (error) {
+                console.error('Error:', error);
+                removeTypingIndicator();
+                addMessage("I'm having trouble connecting right now. Please try again.", 'bot');
+            } finally {
+                setInputState(false);
+            }
+        }
+
+        sendBtn.addEventListener('click', sendMessage);
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        // Initial focus
+        userInput.focus();
+    </script>
+</body>
+
+</html>
