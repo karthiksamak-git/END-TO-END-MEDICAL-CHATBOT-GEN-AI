@@ -1,7 +1,12 @@
 # End-to-End Medical Chatbot
 
 This is a medical chatbot application built with Flask, LangChain, Pinecone, and Groq.
-
+<img width="1919" height="1079" alt="Screenshot 2025-12-08 193949" src="https://github.com/user-attachments/assets/8992793b-c9ea-4708-8e96-a063cf9cdbf9" />
+_**home interface**_
+<img width="1919" height="1079" alt="Screenshot 2025-12-08 193916" src="https://github.com/user-attachments/assets/3fb26791-0ffc-483d-8a6e-9d54c03ef33b" />
+_**asking question**_
+<img width="1919" height="1079" alt="Screenshot 2025-12-08 194238" src="https://github.com/user-attachments/assets/b0471abc-0f7b-40f5-8bb6-31f319713720" />
+_**asking irrelevant questions**_
 ## Prerequisites
 
 - Python 3.8 or higher
